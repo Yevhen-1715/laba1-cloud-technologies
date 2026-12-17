@@ -1,13 +1,13 @@
 # Зафіксована версія базового образу (не latest)
-FROM node:20.18.1-bookworm-slim AS deps
+FROM node:24.11.0-bookworm-slim AS deps
 
 WORKDIR /app
 
 # Залежності — окремий шар до копіювання коду (кеш збірки)
-COPY package.json package-lock.json* ./
-RUN npm install --omit=dev && npm cache clean --force
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 
-FROM node:20.18.1-bookworm-slim AS runner
+FROM node:24.11.0-bookworm-slim AS runner
 
 WORKDIR /app
 

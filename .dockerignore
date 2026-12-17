@@ -2,12 +2,8 @@ node_modules
 npm-debug.log
 .git
 .github
-.terraform
-**/.terraform/*
-*.tfstate
-*.tfstate.*
-terraform.tfvars
-crash.log
+terraform
+scripts
 .env
 .env.*
 uploads

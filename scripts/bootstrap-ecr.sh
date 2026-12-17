@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Перший push образу в ECR (до або одразу після terraform apply).
-# Потрібні: AWS CLI, Docker, jq. Запускати з кореня репозиторію.
+# Перший push образу в ECR (одразу після terraform apply).
+# Потрібні: AWS CLI, Docker, Terraform. Запускати з кореня репозиторію.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,8 +12,7 @@ if ! command -v terraform >/dev/null; then
 fi
 
 ECR_URL="$(terraform -chdir=terraform output -raw ecr_repository_url)"
-REGION="$(terraform -chdir=terraform output -json 2>/dev/null | jq -r '.ecr_repository_url.value' | cut -d. -f4)"
-# Надійніше взяти регіон з URI: ACCOUNT.dkr.ecr.REGION.amazonaws.com/NAME
+# Регіон беремо з URI: ACCOUNT.dkr.ecr.REGION.amazonaws.com/NAME
 REGION="$(echo "$ECR_URL" | sed -E 's|^[0-9]+\.dkr\.ecr\.([^.]+)\.amazonaws\.com/.*|\1|')"
 ACCOUNT="$(echo "$ECR_URL" | cut -d. -f1)"
 TAG="${1:-$(git rev-parse HEAD)}"

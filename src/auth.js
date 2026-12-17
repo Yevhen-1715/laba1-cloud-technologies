@@ -2,7 +2,12 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { query } = require("./db");
 
-const JWT_SECRET = process.env.JWT_SECRET || "dev-only-change-me";
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  console.error("JWT_SECRET is required");
+  process.exit(1);
+}
 
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || "";
@@ -53,7 +58,7 @@ async function register(req, res) {
 async function login(req, res) {
   const { email, password } = req.body || {};
 
-  if (!email || !password) {
+  if (!email || typeof email !== "string" || !password || typeof password !== "string") {
     return res.status(400).json({ error: "Email and password are required" });
   }
 

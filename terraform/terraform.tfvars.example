@@ -1,9 +1,12 @@
 aws_region   = "eu-central-1"
 project_name = "knowledge-notes"
 
-# Заміни на свій GitHub username/org і назву репозиторію
-github_org  = "YOUR_GITHUB_USERNAME"
-github_repo = "YOUR_REPO_NAME"
+# Репозиторій, якому дозволено деплой, та його числові ID
+# (поля owner.id та id з https://api.github.com/repos/OWNER/REPO)
+github_org     = "Yevhen-1715"
+github_repo    = "laba1-cloud-technologies"
+github_org_id  = "186631884"
+github_repo_id = "1437235344"
 
 # Секрет для JWT — згенеруй довгий випадковий рядок
 jwt_secret = "change-me-to-a-long-random-string"

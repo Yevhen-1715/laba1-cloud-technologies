@@ -16,6 +16,10 @@ data "aws_iam_openid_connect_provider" "github" {
 
 locals {
   github_oidc_provider_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
+
+  # Репозиторії, створені після 15.07.2026, мають у sub незмінні ID власника і репозиторію.
+  # Роль може взяти лише workflow з гілки main цього репозиторію.
+  github_oidc_subject = "repo:${var.github_org}@${var.github_org_id}/${var.github_repo}@${var.github_repo_id}:ref:refs/heads/main"
 }
 
 resource "aws_iam_role" "github_actions" {
@@ -33,9 +37,7 @@ resource "aws_iam_role" "github_actions" {
         Condition = {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          }
-          StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_org}/${var.github_repo}:*"
+            "token.actions.githubusercontent.com:sub" = local.github_oidc_subject
           }
         }
       }

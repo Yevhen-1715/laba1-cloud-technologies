@@ -2,7 +2,9 @@
 
 REST API нотаток (Express + PostgreSQL), запакований у Docker і розгорнутий в **AWS** через **Terraform**: ECR, RDS (приватна підмережа), ECS Fargate за ALB, CloudWatch, GitHub Actions з **OIDC** (без access keys).
 
-Публічна адреса після деплою: значення `terraform output app_url` (підстав сюди після `apply`).
+**Публічна адреса:** http://knowledge-notes-alb-1822696357.eu-central-1.elb.amazonaws.com (Swagger UI: http://knowledge-notes-alb-1822696357.eu-central-1.elb.amazonaws.com/docs)
+
+Після повторного `terraform destroy` / `apply` адреса змінюється: актуальну показує `terraform output app_url`.
 
 ## Структура проєкту
 
@@ -36,7 +38,7 @@ REST API нотаток (Express + PostgreSQL), запакований у Docker
 ### Що встановити
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (або Docker Engine + Compose v2)
-- Node.js 20+ (опційно, якщо без Docker)
+- Node.js 24+ (опційно, якщо без Docker)
 - Git
 
 ### Запуск однією командою
@@ -106,7 +108,7 @@ cp terraform.tfvars.example terraform.tfvars
 
 Мінімум заповни:
 
-- `github_org`, `github_repo`
+- `github_org`, `github_repo` і їхні числові `github_org_id`, `github_repo_id` (для цього репозиторію вже є в прикладі)
 - `jwt_secret` — довгий випадковий рядок
 - `alert_email` — твій email (підтверди підписку SNS після apply)
 
@@ -118,34 +120,14 @@ create_github_oidc_provider = false
 
 ### 3. Створення інфраструктури
 
-Рекомендований порядок (щоб ECS одразу мав образ):
-
-```bash
-cd terraform
-terraform init
-
-# 1) мережа + ECR + IAM (+RDS може довго)
-terraform apply -target=aws_ecr_repository.app -target=aws_iam_openid_connect_provider.github
-
-# з кореня репо — зібрати і запушити образ
-cd ..
-chmod +x scripts/bootstrap-ecr.sh
-# якщо ECR ще не в state повністю — спочатку full apply нижче, або:
-terraform -chdir=terraform apply   # повний apply
-
-./scripts/bootstrap-ecr.sh
-
-# якщо сервіс ще крутився без образу — форс деплой робить скрипт
-```
-
-Або просто:
-
 ```bash
 cd terraform
 terraform init
 terraform plan
 terraform apply
 ```
+
+Поки в ECR немає образу, задачі ECS не стартують. Це очікувано: перший образ завантажує скрипт нижче.
 
 Після `apply` RDS може створюватись **~10 хвилин**. NAT Gateway і ALB теж платні в Free Tier обмежено — слідкуй за Budget.
 
@@ -159,9 +141,10 @@ terraform output ecs_cluster_name
 terraform output ecs_service_name
 ```
 
-Перший раз запуш образ:
+Перший раз запуш образ (з кореня репозиторію; на Windows — у Git Bash):
 
 ```bash
+cd ..
 ./scripts/bootstrap-ecr.sh
 ```
 
@@ -180,9 +163,11 @@ terraform output ecs_service_name
 | `ECS_SERVICE` | `terraform output -raw ecs_service_name` |
 | `ECS_TASK_FAMILY` | те саме що `project_name` (`knowledge-notes`) |
 
+Роль довіряє лише гілці `main`. До першого `terraform apply` і заповнення цих змінних workflow падатиме на кроці OIDC.
+
 **Не додавай** `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` — workflow використовує OIDC.
 
-Перевірка CD: зміни текст у відповіді `/health` або README, запуш у `main`, дочекайся зеленого Actions, перевір публічний URL.
+Перевірка CD: зміни текст у відповіді `/health`, запуш у `main`, дочекайся зеленого Actions, перевір публічний URL.
 
 ### 5. Після захисту
 
@@ -210,7 +195,7 @@ terraform destroy
 
 ## Підказки до захисту
 
-- Покажи `Dockerfile`: pinned tag, шар `npm install` до `COPY src`, `USER app`.
+- Покажи `Dockerfile`: pinned tag, шар `npm ci` до `COPY src`, `USER app`.
 - Покажи `compose.yaml` volume і `depends_on` + healthcheck.
 - У Terraform: private subnets для RDS і ECS; публічні лише для ALB (+ NAT).
 - SG бази: `security_groups = [app_sg]`, не CIDR ноутбука.

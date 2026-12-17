@@ -46,8 +46,12 @@ app.put("/notes/:id", requireAuth, asyncHandler(updateNote));
 app.delete("/notes/:id", requireAuth, asyncHandler(deleteNote));
 
 app.use((err, _req, res, _next) => {
+  // Помилки клієнта (напр. невалідний JSON) не мають рахуватись як 5xx
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ error: "Invalid request" });
+  }
   console.error(err);
-  res.status(500).json({ error: "Internal server error" });
+  return res.status(500).json({ error: "Internal server error" });
 });
 
 function asyncHandler(fn) {

@@ -6,9 +6,11 @@ resource "aws_cloudwatch_log_group" "app" {
 resource "aws_ecs_cluster" "main" {
   name = "${var.project_name}-cluster"
 
+  # Container Insights створює власну log group поза Terraform, і вона лишається після destroy.
+  # Для дашборда вистачає стандартних метрик AWS/ECS.
   setting {
     name  = "containerInsights"
-    value = "enabled"
+    value = "disabled"
   }
 
   tags = {

@@ -20,6 +20,16 @@ variable "github_repo" {
   type        = string
 }
 
+variable "github_org_id" {
+  description = "Numeric GitHub owner ID (owner.id from https://api.github.com/repos/OWNER/REPO)"
+  type        = string
+}
+
+variable "github_repo_id" {
+  description = "Numeric GitHub repository ID (id from https://api.github.com/repos/OWNER/REPO)"
+  type        = string
+}
+
 variable "db_username" {
   description = "RDS master username"
   type        = string

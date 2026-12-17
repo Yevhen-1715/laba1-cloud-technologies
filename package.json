@@ -9,7 +9,7 @@
     "migrate": "node src/migrate.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

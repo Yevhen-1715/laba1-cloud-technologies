@@ -1,5 +1,11 @@
 const { query } = require("./db");
 
+const MAX_ID = 2147483647; // верхня межа INTEGER у PostgreSQL
+
+function isValidId(id) {
+  return Number.isInteger(id) && id > 0 && id <= MAX_ID;
+}
+
 async function listNotes(req, res) {
   const result = await query(
     `SELECT id, title, body, created_at, updated_at
@@ -22,7 +28,7 @@ async function listNotes(req, res) {
 
 async function getNote(req, res) {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id)) {
+  if (!isValidId(id)) {
     return res.status(400).json({ error: "Invalid id" });
   }
 
@@ -73,7 +79,7 @@ async function createNote(req, res) {
 
 async function updateNote(req, res) {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id)) {
+  if (!isValidId(id)) {
     return res.status(400).json({ error: "Invalid id" });
   }
 
@@ -116,7 +122,7 @@ async function updateNote(req, res) {
 
 async function deleteNote(req, res) {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id)) {
+  if (!isValidId(id)) {
     return res.status(400).json({ error: "Invalid id" });
   }
 
