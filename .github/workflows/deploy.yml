@@ -3,6 +3,8 @@ name: Deploy to AWS
 on:
   push:
     branches: [main]
+  # Ручний запуск - після зміни task definition у Terraform (наприклад, cache_enabled)
+  workflow_dispatch:
 
 permissions:
   id-token: write   # потрібне для OIDC

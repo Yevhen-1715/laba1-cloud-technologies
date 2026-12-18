@@ -17,6 +17,7 @@ override.tf.json
 *_override.tf.json
 
 # Local
+loadtest/results/*.json
 .DS_Store
 uploads/
 *.log

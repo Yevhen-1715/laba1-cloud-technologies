@@ -75,6 +75,17 @@ paths:
                     type: string
         "401":
           description: Невірні облікові дані
+  /users/me:
+    get:
+      summary: Дані поточного користувача
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Ідентифікатор, email і дата реєстрації
+        "401":
+          description: Немає або невалідний токен
   /notes:
     get:
       summary: Список нотаток поточного користувача

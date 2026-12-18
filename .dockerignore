@@ -4,6 +4,8 @@ npm-debug.log
 .github
 terraform
 scripts
+loadtest
+docs
 .env
 .env.*
 uploads

@@ -15,7 +15,9 @@ REST API нотаток (Express + PostgreSQL), запакований у Docker
 ├── compose.yaml              # локально: api + postgres (volume)
 ├── terraform/                # уся інфраструктура AWS як код
 ├── .github/workflows/        # CD: push → ECR → ECS
-└── scripts/bootstrap-ecr.sh  # перший push образу в ECR
+├── scripts/bootstrap-ecr.sh  # перший push образу в ECR
+├── loadtest/                 # сценарій навантаження k6 (лаба 2)
+└── docs/                     # звіти лабораторної роботи 2
 ```
 
 ## Що покрито з лабораторної
@@ -30,6 +32,20 @@ REST API нотаток (Express + PostgreSQL), запакований у Docker
 | 6. JWT | `/notes*` без токена → 401 |
 | 7. Моніторинг | CloudWatch logs, dashboard, SNS email alerts |
 | 8. Docs | Swagger UI на `/docs` |
+
+---
+
+## Лабораторна робота 2
+
+| Завдання | Код | Звіт |
+|----------|-----|------|
+| 1. Автомасштабування, 1-4 задачі за CPU | `terraform/autoscaling.tf` | [AUTOSCALING.md](docs/AUTOSCALING.md) |
+| 2. Навантажувальний тест | `loadtest/` | [LOADTEST.md](docs/LOADTEST.md) |
+| 3. Панель моніторингу | `terraform/dashboard.tf` | [AUTOSCALING.md](docs/AUTOSCALING.md) |
+| 4. Сповіщення: тривога і повернення до норми | `terraform/monitoring.tf` | [ALERTS.md](docs/ALERTS.md) |
+| 5. Кеш Redis (cache-aside) | `src/cache.js`, `terraform/cache.tf` | [CACHE.md](docs/CACHE.md) |
+
+Redis створюється лише з `cache_enabled = true` у `terraform.tfvars`. Після зміни цього параметра і `terraform apply` потрібно вручну запустити workflow Deploy to AWS.
 
 ---
 
@@ -188,7 +204,8 @@ terraform destroy
 | GET | `/docs` | ні (Swagger) |
 | POST | `/auth/register` | ні |
 | POST | `/auth/login` | ні → `{ "token": "..." }` |
-| GET/POST | `/notes` | Bearer JWT |
+| GET | `/users/me` | Bearer JWT |
+| GET/POST | `/notes` (список - 50 останніх) | Bearer JWT |
 | GET/PUT/DELETE | `/notes/:id` | Bearer JWT |
 
 ---

@@ -70,3 +70,46 @@ variable "create_github_oidc_provider" {
   type        = bool
   default     = true
 }
+
+# --- Лабораторна робота 2 ---
+
+variable "min_capacity" {
+  description = "Minimum number of ECS tasks"
+  type        = number
+  default     = 1
+}
+
+variable "max_capacity" {
+  description = "Maximum number of ECS tasks"
+  type        = number
+  default     = 4
+
+  validation {
+    condition     = var.max_capacity <= 4
+    error_message = "За умовою лабораторної - не більше 4 екземплярів."
+  }
+}
+
+variable "cpu_target" {
+  description = "Target average CPU utilization for autoscaling, %"
+  type        = number
+  default     = 60
+}
+
+variable "cpu_alarm_threshold" {
+  description = "CPU threshold for the email alarm, %"
+  type        = number
+  default     = 70
+}
+
+variable "cache_enabled" {
+  description = "Create Redis and enable caching of GET /notes"
+  type        = bool
+  default     = false
+}
+
+variable "cache_ttl_seconds" {
+  description = "Cache entry lifetime, seconds"
+  type        = number
+  default     = 30
+}

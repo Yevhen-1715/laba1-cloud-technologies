@@ -3,15 +3,22 @@ resource "aws_cloudwatch_log_group" "app" {
   retention_in_days = 14
 }
 
+# Container Insights сам створив би цю групу поза Terraform, і вона лишилася б після destroy.
+resource "aws_cloudwatch_log_group" "container_insights" {
+  name              = "/aws/ecs/containerinsights/${var.project_name}-cluster/performance"
+  retention_in_days = 1
+}
+
 resource "aws_ecs_cluster" "main" {
   name = "${var.project_name}-cluster"
 
-  # Container Insights створює власну log group поза Terraform, і вона лишається після destroy.
-  # Для дашборда вистачає стандартних метрик AWS/ECS.
+  # Потрібно для метрик DesiredTaskCount і RunningTaskCount на панелі.
   setting {
     name  = "containerInsights"
-    value = "disabled"
+    value = "enabled"
   }
+
+  depends_on = [aws_cloudwatch_log_group.container_insights]
 
   tags = {
     Name = "${var.project_name}-cluster"
@@ -84,12 +91,12 @@ resource "aws_ecs_task_definition" "app" {
           protocol      = "tcp"
         }
       ]
-      environment = [
+      environment = concat([
         { name = "PORT", value = "8080" },
         { name = "DB_SSL", value = "true" },
         { name = "DATABASE_URL", value = local.database_url },
         { name = "JWT_SECRET", value = var.jwt_secret }
-      ]
+      ], local.cache_environment)
       logConfiguration = {
         logDriver = "awslogs"
         options = {

@@ -4,8 +4,9 @@ const express = require("express");
 const cors = require("cors");
 const swaggerUi = require("swagger-ui-express");
 const YAML = require("yaml");
-const { waitForDb, query } = require("./db");
-const { requireAuth, register, login } = require("./auth");
+const { waitForDb, query, pool } = require("./db");
+const { closeCache } = require("./cache");
+const { requireAuth, register, login, me } = require("./auth");
 const {
   listNotes,
   getNote,
@@ -38,6 +39,8 @@ app.get("/health", async (_req, res) => {
 
 app.post("/auth/register", asyncHandler(register));
 app.post("/auth/login", asyncHandler(login));
+
+app.get("/users/me", requireAuth, asyncHandler(me));
 
 app.get("/notes", requireAuth, asyncHandler(listNotes));
 app.post("/notes", requireAuth, asyncHandler(createNote));
@@ -79,8 +82,26 @@ async function start() {
     );
   `);
 
-  app.listen(PORT, "0.0.0.0", () => {
+  const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Knowledge Notes API listening on :${PORT}`);
+  });
+
+  // Має бути більше за idle timeout ALB (60 с), інакше можливі випадкові 502.
+  server.keepAliveTimeout = 65_000;
+
+  process.on("SIGTERM", () => shutdown(server));
+  process.on("SIGINT", () => shutdown(server));
+}
+
+// Graceful shutdown: нові з'єднання не приймаються, розпочаті запити завершуються.
+// ECS надсилає SIGTERM, коли вилучає екземпляр, і через 30 с примусово зупиняє його.
+function shutdown(server) {
+  console.log("Shutting down");
+  setTimeout(() => process.exit(1), 25_000).unref();
+  server.close(async () => {
+    closeCache();
+    await pool.end();
+    process.exit(0);
   });
 }
 

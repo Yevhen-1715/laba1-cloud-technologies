@@ -86,4 +86,16 @@ async function login(req, res) {
   return res.json({ token });
 }
 
-module.exports = { requireAuth, register, login };
+async function me(req, res) {
+  const result = await query(
+    `SELECT id, email, created_at FROM users WHERE id = $1`,
+    [req.user.id]
+  );
+  const user = result.rows[0];
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+  return res.json({ id: user.id, email: user.email, createdAt: user.created_at });
+}
+
+module.exports = { requireAuth, register, login, me };
